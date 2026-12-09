@@ -7,7 +7,7 @@ Para utilizar la API de Twitter, es necesario llamar a una URL de punto final co
 La llamada a la API se construye a partir de la estructura básica:
 
 ```
-http://twitter.trawlingweb.com/010101010101010101?token=0000000000000000000000000000&q=casa
+http://twitter.trawlingweb.com/posts/010101010101010101?token=0000000000000000000000000000&q=casa
 ```
 
 Esta estructura incluye:
@@ -26,7 +26,7 @@ A continuación se muestra un ejemplo de salida de una llamada a la API. Esta sa
 requestLeft 9999999
 totalResults 295404987
 restResults 295404887
-next "http://twitter.trawlingweb.com/010101010101010101?token=0000000000000000000000000000
+next "http://twitter.trawlingweb.com/posts/010101010101010101?token=0000000000000000000000000000
 ```
 
 
@@ -47,104 +47,34 @@ Implementar estas medidas ayuda a nuestros clientes a mantener la integridad y r
 
 ## Paginación
 
-Cada solicitud a la API de Twitter puede devolver un máximo de 500 tweets coincidentes con su consulta. Sin embargo, pueden haber muchos más resultados que coincidan con tus parámetros de filtro. Para consumir todos los datos debes seguir realizando llamadas a la URL indicada en el parámetro **next** de la salida de cada solicitud.
+Cada solicitud a la API de Twitter devuelve un máximo de 100 tweets coincidentes con su consulta. Sin embargo, pueden haber muchos más resultados que coincidan con tus parámetros de filtro. Para consumir todos los datos debes seguir realizando llamadas a la URL indicada en el parámetro **next** de la salida de cada solicitud, hasta que se agoten los resultados.
 
-Dependiendo del criterio de clasificación y del orden deseado para los resultados, la URL "next" incluye los valores `&ts` y `&tsi`, los cuales se ajustan según la forma en que se ordenan los resultados. Tanto `&ts` como `&tsi` son marcas de tiempo (UnixMicrotime).
+La URL "next" ya incluye los valores `&ts` y `&tsi` ajustados al punto donde terminó la página anterior. Ambos son marcas de tiempo Unix en milisegundos y se aplican sobre la fecha de indexación (`crawled`).
 
-Por defecto, la API de Twitter devuelve 500 resultados por solicitud, aunque el total de tweets coincidentes pueda ser mayor. En la respuesta JSON aparecerá el parámetro `next`, que sirve para realizar una llamada adicional a la API y obtener la siguiente página de resultados. Este proceso se repite hasta que se consumen todos los resultados disponibles.
+## Orden y rango de fechas
 
-Además, es posible modificar la cantidad de resultados que se desea obtener por solicitud. Si necesitas recibir menos de 500 resultados por llamada a la API, puedes ajustar este número utilizando el parámetro `size=n`.
+El orden de los resultados es **fijo**: de viejos a nuevos por fecha de indexación (`crawled`, ascendente). No existen los parámetros `sort` ni `order`; si los envías, se ignoran.
 
-## Modos de Paginación
+Los parámetros `ts` y `tsi` delimitan el rango sobre `crawled`:
 
-Casos y ejemplos de modos de funcionamiento de la paginación.
+* **`ts`** (inicio): no puede ser anterior a **90 días** respecto a la petición. Si indicas una fecha anterior, o un valor no válido, se usa ese límite de 90 días **sin devolver error**.
+* **`tsi`** (fin): por defecto es el momento de la petición y no puede ser futuro.
+* Si `ts` es posterior a `tsi`, la API devuelve el error `The time params is out ouf range`.
 
-#### Caso 1: 
-`&sort=published&order=asc` _(Modo por defecto que puede entregar hasta un máximo de 500 resultados)_
+Ejemplo (tweets indexados entre dos fechas):
 
-`ejemplo: https://twitter.trawlingweb.com/01010101010101010?token=0000000000000000000&q=obama&sort=published&order=asc&ts=1719784800000&tsi=1720130400000`
+`https://twitter.trawlingweb.com/posts/010101010101010101?token=0000000000000000000&q=obama&ts=1719784800000&tsi=1720130400000`
 
-Explicación: 
-* **Organización**: Los tweets se organizan por fecha de creación ***(sort=published)***
-* **Ordenación**: Los tweets se ordenan de viejos a nuevos ***(order=asc)***.
-* **Resultados**: Sin definir el `size=n`, el máximo siempre será 500.
-* **Next**: El "next" dentro del JSON permite saltar a los siguientes resultados, que como máximo serán 500.
-
-#### Caso 2: 
-`&sort=published&order=desc` _(Modo por defecto que puede entregar hasta un máximo de 500 resultados)_
-
-`ejemplo: https://twitter.trawlingweb.com/01010101010101010?token=0000000000000000000&q=obama&sort=published&order=desc&ts=1719784800000&tsi=1720130400000`
-
-Explicación: 
-* **Organización**: Los tweets se organizan por fecha de creación ***(sort=published)***
-* **Ordenación**: Los tweets se ordenan de nuevos a viejos ***(order=desc)***.
-* **Resultados**: Sin definir el `size=n`, el máximo siempre será 500.
-* **Next**: El "next" dentro del JSON permite saltar a los siguientes resultados, que como máximo serán 500.
-
-#### Caso 3: 
-`&sort=published&order=desc&size=4` _(Modo por defecto que puede entregar hasta un máximo de 500 resultados)_
-
-`ejemplo: https://twitter.trawlingweb.com/01010101010101010?token=0000000000000000000&q=obama&sort=published&order=desc&ts=1719784800000&tsi=1720130400000&size=4`
-
-Explicación: 
-* **Organización**: Los tweets se organizan por fecha de creación ***(sort=published)***
-* **Ordenación**: Los tweets se ordenan de nuevos a viejos ***(order=desc)***.
-* **Resultados**: Definiendo el `size=4`, el máximo siempre será 4 en cada paginación.
-* **Next**: El "next" dentro del JSON permite saltar a los siguientes resultados, que como máximo serán los definidos en el `size=n`, que en este caso al ser `size=4` serán 4 resultados.
-
-## Agrupación
-
-El parámetro de agrupación se usa con la siguiente sintaxis: `sort=`. Este permite agrupar los tweets por dos tipos de criterios temporales:
-
-- **published**: Agrupa por fecha de creación. La fecha que se usará en la llamada al API es la fecha en la que se creó el tweet. `sort=published`
-- **Crawled**: Agrupa por fecha de indexación. La fecha que se usará en la llamada al API es la fecha en la que se indexó el tweet. `sort=crawled`
-
-### Ejemplo 1: Agrupar por fecha de creación
-
-`ejemplo: https://twitter.trawlingweb.com/01010101010101010?token=0000000000000000000&q=obama&sort=published&order=desc&ts=1719784800000&tsi=1720130400000&size=4`
-
-Explicación: 
-* **Organización**: Los tweets se organizan por fecha de creación ***(sort=published)***
-* **Ordenación**: Los tweets se ordenan de nuevos a viejos ***(order=desc)***.
-* **Resultados**: Definiendo el `size=4`, el máximo siempre será 4 en cada paginación.
-* **Next**: El "next" dentro del JSON permite saltar a los siguientes resultados, que como máximo serán los definidos en el `size=n`, que en este caso al ser `size=4` serán 4 resultados.
-
-### Ejemplo 2: Agrupar por fecha de procesamiento
-
-`ejemplo: https://twitter.trawlingweb.com/01010101010101010?token=0000000000000000000&q=obama&sort=crawled&order=desc&ts=1719784800000&tsi=1720130400000&size=4`
-
-Explicación: 
-* **Organización**: Los tweets se organizan por fecha de indexación ***(sort=crawled)***
-* **Ordenación**: Los tweets se ordenan de nuevos a viejos ***(order=desc)***.
-* **Resultados**: Definiendo el `size=4`, el máximo siempre será 4 en cada paginación.
-* **Next**: El "next" dentro del JSON permite saltar a los siguientes resultados, que como máximo serán los definidos en el `size=n`, que en este caso al ser `size=4` serán 4 resultados.
-
-#### Tips: 
-* Si queremos obtener resultados agrupados por fecha de creación, usaremos `sort=published`, y si queremos obtener resultados agrupados por fecha de indexación, usaremos `sort=crawled`.
-- Si no utilizamos el parámetro `sort=`, por defecto la agrupación será `published`.
-
-## Ordenación
-
-El parámetro de ordenación se usa con la siguiente sintaxis: `order=`. Este permite ordenar el criterio de agrupación de forma ascendente o descendente:
-
-* **order=asc**: Ordena de forma ascendente la agrupación `sort`.
-* **order=desc**: Ordena de forma descendente la agrupación `sort`.
-
-### Ejemplos:
-
-* Si queremos obtener resultados agrupados por fecha de creación en orden ascendente, usaremos `sort=published&order=asc`.
-* Si queremos obtener resultados agrupados por fecha de creación en orden descendente, usaremos `sort=published&order=desc`.
+Como el orden es ascendente, la primera página contiene los tweets más antiguos del rango y el "next" avanza hacia los más recientes. Si solo te interesa lo último, acota con un `ts` cercano (por ejemplo, las últimas 48 horas).
 
 ## Número de Resultados
 
-Como se mencionó en la sección anterior "Paginación," cada llamada a esta API devuelve por defecto un máximo de 500 resultados. Sin embargo, como se demostró en los ejemplos de paginación, este número máximo de resultados devueltos puede ajustarse según las necesidades de uso para las llamadas.
+Cada llamada devuelve por defecto 100 resultados. Para recibir menos, utiliza el parámetro `size=` con un valor **entre 1 y 99**. Cualquier otro valor (0, negativo, 100 o superior) o la ausencia del parámetro devuelve 100.
 
-Para modificar el número máximo de resultados que devuelve la llamada a la API, utilice el parámetro `size=`.
-
-## Ejemplos:
-* No uso de `size=`: Devolverá como máximo 500 resultados si están disponibles.
-* `size=1`: Devolverá solo un resultado en cada paginación, independientemente de si hay más resultados disponibles.
-* `size=20`: Devolverá un máximo de 20 resultados en cada paginación, independientemente de si hay más resultados disponibles.
+### Ejemplos:
+* No uso de `size=`: devolverá como máximo 100 resultados si están disponibles.
+* `size=1`: devolverá solo un resultado en cada paginación, independientemente de si hay más resultados disponibles.
+* `size=20`: devolverá un máximo de 20 resultados en cada paginación, independientemente de si hay más resultados disponibles.
 
 ## Mantenimiento Periódico de Fuentes de Datos
 

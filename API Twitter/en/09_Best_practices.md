@@ -7,7 +7,7 @@ To use the Twitter API, you need to call an endpoint URL with your private acces
 The API call is constructed from the basic structure:
 
 ```
-http://twitter.trawlingweb.com/010101010101010101?token=0000000000000000000000000000&q=house
+http://twitter.trawlingweb.com/posts/010101010101010101?token=0000000000000000000000000000&q=house
 ```
 
 
@@ -27,7 +27,7 @@ Below is an example of output from an API call. This output includes information
 requestLeft 9999999
 totalResults 295404987
 restResults 295404887
-next "http://twitter.trawlingweb.com/010101010101010101?token=0000000000000000000000000000
+next "http://twitter.trawlingweb.com/posts/010101010101010101?token=0000000000000000000000000000
 ```
 
 
@@ -48,119 +48,34 @@ Implementing these measures helps our clients maintain the integrity and relevan
 
 ## Pagination
 
-Each request to the Twitter API can return a maximum of 500 tweets matching your query. However, there may be many more results that match your filter parameters. To consume all the data, you must continue making calls to the URL indicated in the **next** parameter of the output of each request.
+Each request to the Twitter API returns a maximum of 100 tweets matching your query. However, there may be many more results that match your filter parameters. To consume all the data you must keep calling the URL given in the **next** parameter of each response, until the results run out.
 
-Depending on the sorting criteria and the desired order for the results, the "next" URL includes the `&ts` and `&tsi` values, which adjust according to how the results are sorted. Both `&ts` and `&tsi` are UnixMicrotime timestamps.
+The "next" URL already carries the `&ts` and `&tsi` values adjusted to where the previous page ended. Both are Unix timestamps in milliseconds and apply to the indexing date (`crawled`).
 
-By default, the Twitter API returns 500 results per request, although the total matching tweets may be greater. The JSON response will include the `next` parameter, which is used to make an additional API call to get the next page of results. This process is repeated until all available results are consumed.
+## Order and Date Range
 
-Additionally, you can modify the number of results you want to get per request. If you need to receive fewer than 500 results per API call, you can adjust this number using the `size=n` parameter.
+The order of the results is **fixed**: oldest to newest by indexing date (`crawled`, ascending). The `sort` and `order` parameters do not exist; if you send them, they are ignored.
 
-## Pagination Modes
+The `ts` and `tsi` parameters delimit the range over `crawled`:
 
-Cases and examples of pagination modes.
+* **`ts`** (start): cannot be earlier than **90 days** before the request. If you give an earlier date, or an invalid value, that 90-day limit is used **without returning an error**.
+* **`tsi`** (end): defaults to the time of the request and cannot be in the future.
+* If `ts` is later than `tsi`, the API returns the error `The time params is out ouf range`.
 
-#### Case 1:
-`&sort=published&order=asc` _(Default mode that can return up to 500 results)_
+Example (tweets indexed between two dates):
 
-example: 
-```
-https://twitter.trawlingweb.com/01010101010101010?token=0000000000000000000&q=obama&sort=published&order=asc&ts=1719784800000&tsi=1720130400000
-```
+`https://twitter.trawlingweb.com/posts/010101010101010101?token=0000000000000000000&q=obama&ts=1719784800000&tsi=1720130400000`
 
-Explanation:
-* **Organization**: Tweets are organized by creation date ***(sort=published)***
-* **Ordering**: Tweets are sorted from old to new ***(order=asc)***.
-* **Results**: Without defining `size=n`, the maximum will always be 500.
-* **Next**: The "next" in the JSON allows you to jump to the next results, which will be a maximum of 500.
-
-#### Case 2:
-`&sort=published&order=desc` _(Default mode that can return up to 500 results)_
-
-example: 
-```
-https://twitter.trawlingweb.com/01010101010101010?token=0000000000000000000&q=obama&sort=published&order=desc&ts=1719784800000&tsi=1720130400000
-```
-
-Explanation:
-* **Organization**: Tweets are organized by creation date ***(sort=published)***
-* **Ordering**: Tweets are sorted from new to old ***(order=desc)***.
-* **Results**: Without defining `size=n`, the maximum will always be 500.
-* **Next**: The "next" in the JSON allows you to jump to the next results, which will be a maximum of 500.
-
-#### Case 3:
-`&sort=published&order=desc&size=4` _(Default mode that can return up to 500 results)_
-
-example: 
-```
-https://twitter.trawlingweb.com/01010101010101010?token=0000000000000000000&q=obama&sort=published&order=desc&ts=1719784800000&tsi=1720130400000&size=4
-```
-
-Explanation:
-* **Organization**: Tweets are organized by creation date ***(sort=published)***
-* **Ordering**: Tweets are sorted from new to old ***(order=desc)***.
-* **Results**: Defining `size=4`, the maximum will always be 4 in each pagination.
-* **Next**: The "next" in the JSON allows you to jump to the next results, which will be a maximum of those defined in `size=n`, which in this case being `size=4` will be 4 results.
-
-## Grouping
-
-The grouping parameter is used with the following syntax: `sort=`. This allows tweets to be grouped by two types of temporal criteria:
-
-* **published**: Groups by creation date. The date used in the API call is the date the tweet was created. `sort=published`
-* **Crawled**: Groups by indexing date. The date used in the API call is the date the tweet was indexed. `sort=crawled`
-
-### Example 1: Group by creation date
-
-example: 
-```
-https://twitter.trawlingweb.com/01010101010101010?token=0000000000000000000&q=obama&sort=published&order=desc&ts=1719784800000&tsi=1720130400000&size=4
-```
-
-Explanation:
-* **Organization**: Tweets are organized by creation date ***(sort=published)***
-* **Ordering**: Tweets are sorted from new to old ***(order=desc)***.
-* **Results**: Defining `size=4`, the maximum will always be 4 in each pagination.
-* **Next**: The "next" in the JSON allows you to jump to the next results, which will be a maximum of those defined in `size=n`, which in this case being `size=4` will be 4 results.
-
-### Example 2: Group by processing date
-
-example: 
-```
-https://twitter.trawlingweb.com/01010101010101010?token=0000000000000000000&q=obama&sort=crawled&order=desc&ts=1719784800000&tsi=1720130400000&size=4
-```
-
-Explanation:
-* **Organization**: Tweets are organized by indexing date ***(sort=crawled)***
-* **Ordering**: Tweets are sorted from new to old ***(order=desc)***.
-* **Results**: Defining `size=4`, the maximum will always be 4 in each pagination.
-* **Next**: The "next" in the JSON allows you to jump to the next results, which will be a maximum of those defined in `size=n`, which in this case being `size=4` will be 4 results.
-
-#### Tips:
-* If we want to get results grouped by creation date, we will use `sort=published`, and if we want to get results grouped by indexing date, we will use `sort=crawled`.
-* If we do not use the `sort=` parameter, the default grouping will be `published`.
-
-## Sorting
-
-The sorting parameter is used with the following syntax: `order=`. This allows the grouping criteria to be sorted in ascending or descending order:
-
-* **order=asc**: Sorts the `sort` grouping in ascending order.
-* **order=desc**: Sorts the `sort` grouping in descending order.
-
-### Examples:
-
-* If we want to get results grouped by creation date in ascending order, we will use `sort=published&order=asc`.
-* If we want to get results grouped by creation date in descending order, we will use `sort=published&order=desc`.
+Because the order is ascending, the first page holds the oldest tweets of the range and "next" moves toward the most recent ones. If you only care about the latest data, narrow the range with a recent `ts` (for example, the last 48 hours).
 
 ## Number of Results
 
-As mentioned in the previous section "Pagination," each call to this API returns by default a maximum of 500 results. However, as shown in the pagination examples, this maximum number of results returned can be adjusted according to usage needs.
+Each call returns 100 results by default. To receive fewer, use the `size=` parameter with a value **between 1 and 99**. Any other value (0, negative, 100 or higher) or leaving it out returns 100.
 
-To modify the maximum number of results returned by the API call, use the `size=` parameter.
-
-## Examples:
-* No use of `size=`: Will return a maximum of 500 results if available.
-* `size=1`: Will return only one result in each pagination, regardless of whether more results are available.
-* `size=20`: Will return a maximum of 20 results in each pagination, regardless of whether more results are available.
+### Examples:
+* Not using `size=`: returns at most 100 results if available.
+* `size=1`: returns only one result per page, regardless of whether more results are available.
+* `size=20`: returns at most 20 results per page, regardless of whether more results are available.
 
 ## Periodic Data Source Maintenance
 
