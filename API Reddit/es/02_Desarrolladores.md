@@ -53,7 +53,7 @@ Puede llamar a la API mediante peticiones GET. Si realiza llamadas muy largas a 
 | 500    | No se pudo ejecutar la consulta                |
 | 503    | Servicio no disponible temporalmente           |
 
-NOTA: Detalle del error explicado en el retorno de la request.
+NOTA: Detalle del error explicado en el retorno de la request. Los errores de validación (token no válido, worker inexistente, rango temporal o sintaxis de consulta incorrectos) se devuelven en el cuerpo como `{"error": "..."}`, y el estado HTTP no siempre es 4xx (p. ej. 200). Comprueba siempre la presencia del campo `error` en la respuesta, además del código HTTP.
 
 # Contacto
 Si tienes alguna pregunta, necesitas asistencia, contratar o ampliar tus servicios por favor contacta con nosotros.

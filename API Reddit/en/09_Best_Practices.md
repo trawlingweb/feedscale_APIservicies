@@ -24,8 +24,8 @@ This is the minimum structure to access the Reddit API. From here, you can use t
 Below is an example of the output from an API call. This output includes information about total and remaining results and the URL to retrieve subsequent results.
 
 ```
-totalResults 295404987
-restResults  295404887
+totalResults 10000
+restResults  9900
 next "https://reddit.trawlingweb.com/posts/010101010101010101?token=0000000000000000000000000000&ts=...&tsi=..."
 ```
 
@@ -60,12 +60,16 @@ If you need to receive fewer results per API call, you can adjust this number us
 * `ts` (initial timestamp) — date from which to search for indexed content. By default, 1 month back from the time of the request.
 * `tsi` (final timestamp) — date up to which to search. By default, the current date.
 * Both in Unix milliseconds.
-* If omitted or invalid, default values are applied.
-* If `ts > tsi`, the API returns an error.
+* If omitted or non-numeric, default values are applied.
+* A `ts` earlier than 1 calendar month back is clamped to that limit (no error); a future `tsi` is clamped to "now".
+* If `ts > tsi` after adjustment, the API responds with `{"error": "The time params is out of range"}` (HTTP status 200).
+* The filter is applied on `crawled` (indexing date).
 
 ## Boolean search endpoint over the consumer's universe
 
-In addition to `/posts/:worker_id` (filtering by a specific worker's keywords), the API exposes `/posts/?q=…`, which runs the boolean query over **the union of keywords from all the consumer's workers**. Useful for cross-cutting searches without having to choose a specific worker, and it can be combined with `subreddit:...` filters.
+In addition to `/posts/:worker_id` (filtering by a specific worker's keywords), the API exposes `/posts/?q=…`, which runs the boolean query over **the union of keywords from all the consumer's workers**. Useful for cross-cutting searches without having to choose a specific worker, and it can be combined with `subreddit:...` filters. The `q` parameter is **required** on this endpoint (without it, 400 is returned). Depending on your plan, the search is either limited to your workers' keywords or free (`q` only).
+
+If `q` cannot be parsed, the response is `{"error": "invalid_query_syntax", "reason": "..."}` (may include `hint`). A worker with malformed keywords returns `{"error": "bad_words_syntax"}`.
 
 ```
 https://reddit.trawlingweb.com/posts/?token={APIKEY}&q=cocacola%20AND%20subreddit:business&ts=...&tsi=...
