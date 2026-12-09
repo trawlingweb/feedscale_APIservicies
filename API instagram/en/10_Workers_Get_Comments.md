@@ -25,6 +25,40 @@ https://instagram.trawlingweb.com/comments?token={APIKEY}&post_id={POST_ID}
 
 > **Note — recommended flow**: first `GET /posts/{WORKERID}` to obtain the list of Worker publications. Then, for each `post_id` whose comments you want to analyse, one call to `GET /comments?post_id=...`. Each call is billed as an independent query.
 
+> To retrieve the posts a comment belongs to, see [11_Workers_Get_Post_By_Id.md](./11_Workers_Get_Post_By_Id.md).
+
+# Other ways to query comments
+
+Besides the drill-down per post, `/comments` has two more ways to read the comments of **your own** `subtype=comments` Workers. Both use only your `token` (no extra credentials) and return the same wrapper and the same comment fields as the section below.
+
+## `GET /comments` without `post_id` — all your comments
+
+```
+https://instagram.trawlingweb.com/comments?token={APIKEY}
+```
+
+Returns the comments indexed by **all** the `type=instagram`, `subtype=comments` Workers of your account. If you have no comments Worker, the response is `data: []`, `totalResults: 0`.
+
+| Parameter | Description | Default | Example |
+| :-------- | :---------- | :------ | :------ |
+| token     | APIKEY of the client. | Required value | ?token={APIKEY} |
+| q         | (Optional) Boolean filter over the comments, same syntax as in [06_Workers_Filtering_Syntax.md](./06_Workers_Filtering_Syntax.md). | None | &q=justice |
+| ts        | Initial temporal delimiter (Unix Time, ms). Cannot be older than **30 days**. | 30 days back | &ts=1518472804000 |
+| tsi       | Final temporal delimiter (Unix Time, ms). | Request date | &tsi=1524818189854 |
+| size      | (Optional) Results per page. Maximum 100 (standard) or 500 (admin). | 100 | &size=50 |
+| skip      | (Optional) Number of already-served results sharing the same `crawled` timestamp. **Do not build it by hand**: it comes already filled in the `next` URL. | 0 | &skip=20 |
+
+- **Pagination**: if more results exist, the response includes `next`. Call it as is until it no longer appears. A single query can page through at most 10,000 results; for more, narrow the `ts`/`tsi` window.
+- Each call is a separate billable query in your plan.
+
+## `GET /comments/{WORKERID}` — comments of one Worker
+
+```
+https://instagram.trawlingweb.com/comments/{WORKERID}?token={APIKEY}
+```
+
+Returns all the comments indexed by one of your comments Workers. The Worker must belong to your account; otherwise you get the error `No comments worker with this ID`. Accepts `ts`, `tsi`, `size` and `q` as described above, and paginates with `next`.
+
 # ⚠️ Important — sterile calls are also billed
 
 `GET /comments?post_id=X` queries the shared repository of comments indexed by TrawlingWeb. If **nobody** has configured a `subtype=comments` Worker monitoring the author of the requested post, the endpoint will return:

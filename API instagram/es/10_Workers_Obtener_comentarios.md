@@ -25,6 +25,40 @@ https://instagram.trawlingweb.com/comments?token={APIKEY}&post_id={POST_ID}
 
 > **Nota — flujo recomendado**: primero `GET /posts/{WORKERID}` para obtener la lista de publicaciones del Worker. Después, por cada `post_id` del que quieras ver los comentarios, una llamada a `GET /comments?post_id=...`. Cada llamada se factura como una consulta independiente.
 
+> Para recuperar los posts a los que pertenece un comentario, ver [11_Workers_Obtener_post_por_id.md](./11_Workers_Obtener_post_por_id.md).
+
+# Otras formas de consultar comentarios
+
+Además del drill-down por post, `/comments` tiene dos formas más de leer los comentarios de **tus propios** Workers `subtype=comments`. Ambas usan solo tu `token` (sin credenciales adicionales) y devuelven el mismo wrapper y los mismos campos de comentario que la sección siguiente.
+
+## `GET /comments` sin `post_id` — todos tus comentarios
+
+```
+https://instagram.trawlingweb.com/comments?token={APIKEY}
+```
+
+Devuelve los comentarios indexados por **todos** los Workers `type=instagram`, `subtype=comments` de tu cuenta. Si no tienes ningún Worker de comentarios, la respuesta es `data: []`, `totalResults: 0`.
+
+| Parámetro | Descripción | Default | Ejemplo |
+| :-------- | :---------- | :------ | :------ |
+| token     | APIKEY del cliente. | Valor obligatorio | ?token={APIKEY} |
+| q         | (Opcional) Filtro booleano sobre los comentarios, misma sintaxis que en [06_Workers_Sintaxi_de_filtrado.md](./06_Workers_Sintaxi_de_filtrado.md). | Ninguno | &q=justicia |
+| ts        | Delimitador temporal inicial (Unix Time, ms). No puede ser anterior a **30 días**. | 30 días atrás | &ts=1518472804000 |
+| tsi       | Delimitador temporal final (Unix Time, ms). | Fecha de la petición | &tsi=1524818189854 |
+| size      | (Opcional) Resultados por página. Máximo 100 (estándar) o 500 (admin). | 100 | &size=50 |
+| skip      | (Opcional) Número de resultados ya entregados con el mismo `crawled`. **No lo construyas a mano**: viene ya rellenado en la URL `next`. | 0 | &skip=20 |
+
+- **Paginación**: si hay más resultados, la respuesta incluye `next`. Llámala tal cual hasta que deje de aparecer. Una misma consulta puede paginar como máximo 10.000 resultados; para más, acota la ventana `ts`/`tsi`.
+- Cada llamada es una consulta facturable independiente de tu plan.
+
+## `GET /comments/{WORKERID}` — comentarios de un Worker
+
+```
+https://instagram.trawlingweb.com/comments/{WORKERID}?token={APIKEY}
+```
+
+Devuelve todos los comentarios indexados por uno de tus Workers de comentarios. El Worker debe pertenecer a tu cuenta; si no, recibirás el error `No comments worker with this ID`. Acepta `ts`, `tsi`, `size` y `q` como arriba, y pagina con `next`.
+
 # ⚠️ Importante — llamadas estériles también se facturan
 
 `GET /comments?post_id=X` consulta el repositorio compartido de comentarios indexados por TrawlingWeb. Si **nadie** ha configurado un Worker `subtype=comments` que monitorice al autor del post solicitado, el endpoint devolverá:
