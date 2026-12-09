@@ -63,7 +63,7 @@ Upon making a request to the Reddit API, it will return a structured response as
 
 # Worker characteristics
 
-Indexed data is stored in monthly indices `reddit_YYYY_MM` with the retention agreed in the client's plan (typically the last months queryable via `ts`/`tsi`).
+Indexed data is stored in monthly indices `reddit_YYYY_MM` and are queried through `ts`/`tsi`, with a maximum window of **1 calendar month back** from the request.
 
 Users can delete a specific Worker. This deletion destroys the Worker's configuration. Historical data associated with the Worker can no longer be queried through it once removed.
 

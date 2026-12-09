@@ -30,7 +30,11 @@ https://reddit.trawlingweb.com/posts/{WORKERID}?token={APIKEY}&ts=1518472804000&
 | tsi       | Final time delimiter. Unix time format in milliseconds                       | Delimits with the request date                          | &tsi=1524818189854       |
 | size      | Maximum number of results per response                                       | Plan's `default_maxsize` (typically 100)                | &size=50                 |
 
-> Note: `ts`/`tsi` ranges are validated with a maximum of 1 month back relative to the current date. If `ts > tsi`, the API returns an error.
+> Note on `ts`/`tsi`:
+> - The queryable window is **1 calendar month back** from the request. If `ts` is earlier than that limit, the API **clamps it** to the limit (it does not return an error); if `tsi` is later than the current time, it is clamped to "now". If omitted or non-numeric, the defaults apply.
+> - The time filter is applied on `crawled` (indexing date), not on `published`.
+> - If `ts > tsi` after adjustment, the API returns `{"error": "The time params is out of range"}` (with HTTP status 200; the reason is in the body).
+> - Data is queried across all monthly indices `reddit_YYYY_MM` (each item is stored in the index of the month it was **published**); the time restriction is applied by the `crawled` filter, so an item published months ago but indexed recently does appear.
 
 # Output Response - RESPONSE
 
@@ -61,8 +65,8 @@ Upon making a request to the Reddit API, it will return a structured response as
 
 | Field        | Description                                                             |   Type   |
 | :----------- | :---------------------------------------------------------------------- | :------: |
-| totalResults | Total number of results found by the query                              | Integer  |
-| restResults  | Remaining results after this page                                       | Integer  |
+| totalResults | Total number of results found by the query (**capped at 10,000**, see note) | Integer  |
+| restResults  | Remaining results after this page (`totalResults` − `size`)             | Integer  |
 | next         | URL to continue pagination and retrieve all results                     | String   |
 
 ## Example response in JSON format:
@@ -83,8 +87,8 @@ Upon making a request to the Reddit API, it will return a structured response as
         "crawled": 1722682829465
       }
     ],
-    "totalResults": 12345,
-    "restResults": 12245,
+    "totalResults": 1234,
+    "restResults": 1134,
     "next": "https://reddit.trawlingweb.com/posts/{WORKERID}?token={APIKEY}&ts=...&tsi=..."
   }
 }
@@ -102,8 +106,8 @@ Each API request can return a maximum number of results equal to the configured 
 ## Output example
 
 ```
-totalResults  295404987
-restResults   295404887
+totalResults  10000
+restResults   9900
 next          "https://reddit.trawlingweb.com/posts/1234567891234567891234567891234567.12345678?token=1234567891234567891234567891234567891234&ts=1555327617000&tsi=1554076800000"
 ```
 

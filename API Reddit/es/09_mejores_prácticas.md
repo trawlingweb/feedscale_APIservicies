@@ -24,8 +24,8 @@ Esta es la estructura mínima para acceder a la API de Reddit, pero a partir de 
 A continuación se muestra un ejemplo de salida de una llamada a la API. Esta salida incluye información sobre los resultados totales, restantes y la URL para obtener los siguientes resultados.
 
 ```
-totalResults 295404987
-restResults  295404887
+totalResults 10000
+restResults  9900
 next "https://reddit.trawlingweb.com/posts/010101010101010101?token=0000000000000000000000000000&ts=...&tsi=..."
 ```
 
@@ -60,12 +60,16 @@ Si necesitas recibir menos resultados por llamada a la API, puedes ajustar este 
 * `ts` (timestamp inicial) — fecha desde la cual buscar contenido indexado. Por defecto, 1 mes hacia atrás desde el momento de la petición.
 * `tsi` (timestamp final) — fecha hasta la cual buscar. Por defecto, la fecha actual.
 * Ambos en milisegundos Unix.
-* Si se omiten o son inválidos, se aplican los valores por defecto.
-* Si `ts > tsi`, la API responde con error.
+* Si se omiten o no son numéricos, se aplican los valores por defecto.
+* Un `ts` anterior a 1 mes natural atrás se recorta a ese límite (sin error); un `tsi` futuro se recorta a «ahora».
+* Si tras el ajuste `ts > tsi`, la API responde con `{"error": "The time params is out of range"}` (estado HTTP 200).
+* El filtro se aplica sobre `crawled` (fecha de indexación).
 
 ## Endpoint de búsqueda booleana sobre el universo del consumer
 
-Además de `/posts/:worker_id` (filtrado por las palabras clave de un worker concreto), la API expone `/posts/?q=…` que ejecuta la consulta booleana sobre **la unión de palabras clave de todos los workers del consumer**. Útil para búsquedas transversales sin tener que escoger un worker específico, y permite combinar con filtros `subreddit:...`.
+Además de `/posts/:worker_id` (filtrado por las palabras clave de un worker concreto), la API expone `/posts/?q=…` que ejecuta la consulta booleana sobre **la unión de palabras clave de todos los workers del consumer**. Útil para búsquedas transversales sin tener que escoger un worker específico, y permite combinar con filtros `subreddit:...`. El parámetro `q` es **obligatorio** en este endpoint (sin él se devuelve 400). Según el plan contratado, la búsqueda se limita a las palabras clave de tus workers o es libre (solo `q`).
+
+Si `q` no se puede interpretar, la respuesta es `{"error": "invalid_query_syntax", "reason": "..."}` (puede incluir `hint`). Un worker con palabras clave mal formadas devuelve `{"error": "bad_words_syntax"}`.
 
 ```
 https://reddit.trawlingweb.com/posts/?token={APIKEY}&q=cocacola%20AND%20subreddit:business&ts=...&tsi=...

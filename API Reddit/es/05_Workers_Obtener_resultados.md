@@ -30,7 +30,11 @@ https://reddit.trawlingweb.com/posts/{WORKERID}?token={APIKEY}&ts=1518472804000&
 | tsi       | Delimitador temporal final. Formato Unix Time en milisegundos                | Delimita con la fecha de petición                       | &tsi=1524818189854       |
 | size      | Número máximo de resultados por respuesta                                    | `default_maxsize` del plan (típicamente 100)            | &size=50                 |
 
-> Nota: los rangos `ts`/`tsi` se validan con un máximo de 1 mes hacia atrás respecto a la fecha actual. Si `ts > tsi` la API devuelve un error.
+> Nota sobre `ts`/`tsi`:
+> - La ventana consultable es de **1 mes natural hacia atrás** desde la petición. Si `ts` es anterior a ese límite, la API **lo recorta** a ese límite (no devuelve error); si `tsi` es posterior al momento actual, se recorta a «ahora». Si se omiten o no son numéricos, se aplican los valores por defecto.
+> - El filtro temporal se aplica sobre `crawled` (fecha de indexación), no sobre `published`.
+> - Si tras el ajuste `ts > tsi`, la API devuelve `{"error": "The time params is out of range"}` (con estado HTTP 200; el motivo va en el cuerpo).
+> - Los datos se consultan sobre todos los índices mensuales `reddit_YYYY_MM` (cada elemento se guarda en el índice del mes en que se **publicó**); el recorte temporal lo hace el filtro `crawled`, de modo que un elemento publicado hace meses pero indexado recientemente sí aparece.
 
 # Respuesta de salida - RESPONSE
 
@@ -61,9 +65,11 @@ Una vez lanzada una petición a la API de Reddit, esta devolverá una respuesta 
 
 | Campo        | Descripción                                                             |  Tipo  |
 | :----------- | :---------------------------------------------------------------------- | :----: |
-| totalResults | Total de resultados encontrados por la consulta                         | Entero |
-| restResults  | Resultados pendientes tras esta página                                  | Entero |
+| totalResults | Total de resultados encontrados por la consulta (**tope: 10.000**, ver nota) | Entero |
+| restResults  | Resultados pendientes tras esta página (`totalResults` − `size`)         | Entero |
 | next         | URL para continuar con la paginación y así obtener todos los resultados | Cadena |
+
+> **Nota sobre `totalResults`**: el recuento llega como máximo a **10.000**. Si la consulta tiene más coincidencias, `totalResults` devuelve `10000` (es un mínimo, no el total exacto) y `restResults` se calcula a partir de ese valor. No uses `totalResults` como cifra exacta de volumen: pagina con `next` hasta que deje de aparecer, o acota con `ts`/`tsi` para ventanas más pequeñas.
 
 ## Ejemplo de respuesta en formato JSON:
 
@@ -83,8 +89,8 @@ Una vez lanzada una petición a la API de Reddit, esta devolverá una respuesta 
         "crawled": 1722682829465
       }
     ],
-    "totalResults": 12345,
-    "restResults": 12245,
+    "totalResults": 1234,
+    "restResults": 1134,
     "next": "https://reddit.trawlingweb.com/posts/{WORKERID}?token={APIKEY}&ts=...&tsi=..."
   }
 }
@@ -102,8 +108,8 @@ Cada solicitud a la API puede devolver un número máximo de resultados igual al
 ## Ejemplo de salida
 
 ```
-totalResults  295404987
-restResults   295404887
+totalResults  10000
+restResults   9900
 next          "https://reddit.trawlingweb.com/posts/1234567891234567891234567891234567.12345678?token=1234567891234567891234567891234567891234&ts=1555327617000&tsi=1554076800000"
 ```
 

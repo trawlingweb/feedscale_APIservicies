@@ -53,7 +53,7 @@ You can call the API using GET requests. If you make very long queries, split th
 | 500  | Could not execute the query                  |
 | 503  | Service temporarily unavailable              |
 
-NOTE: Error details explained in the response payload.
+NOTE: Error details explained in the response payload. Validation errors (invalid token, unknown worker, bad time range or query syntax) are returned in the body as `{"error": "..."}`, and the HTTP status is not always 4xx (e.g. 200). Always check for the `error` field in the response, in addition to the HTTP code.
 
 # Contact
 If you have any questions, need assistance, or want to subscribe or expand your services, please contact us.
