@@ -205,7 +205,7 @@ Modelo y effort son **dos palancas distintas** (`wiki/AI_CODE_INSTRUCTIONS.md` Â
 - Seguridad: `docs/shell/SECURITY_PROTOCOL.md`.
 - CHANGELOG: `CHANGELOG.md`.
 
-<!-- AI_CODE_INSTRUCTIONS-sync: 2026-10-08 -->
+<!-- AI_CODE_INSTRUCTIONS-sync: 2026-12-08 -->
 
 ---
 
