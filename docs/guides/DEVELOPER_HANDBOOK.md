@@ -127,9 +127,8 @@ Un cambio de sintaxis o de contrato de una API toca **tres repos** (este, `wiki`
 
 ### Git Flow (obligatorio)
 
-- Trabajar siempre en branch `vN` para cambios significativos (nueva API, refactor de carpeta, cambio de sintaxis).
-- Cambios triviales (typos, formato) pueden ir directo a `main`.
-- Merge a main con `--no-ff` cuando esté validado.
+- Trabajar **siempre** en una branch `vN`, sin excepciones (también typos y formato): `git checkout main && git pull origin main && git checkout -b vN`, y `git push -u origin vN`.
+- Merge a `main` con `--no-ff` solo cuando el trabajo esté completo y verificado. Deploy solo desde `main`.
 - **NUNCA borrar branches mergeadas** — se conservan como histórico y safety net de rollback.
 - Consultar `git branch -r` para determinar el siguiente `vN`.
 - Protocolo completo: `wiki/AI_CODE_INSTRUCTIONS.md` §9.6. El rollback (volver a la rama `vN` anterior) revierte el texto publicado, pero no lo que un cliente ya haya leído o copiado: un contrato de API mal documentado se corrige con un commit nuevo y aviso, no solo revirtiendo (§9.6, «Qué cubre el rollback»).
@@ -204,8 +203,7 @@ Modelo y effort son **dos palancas distintas** (`wiki/AI_CODE_INSTRUCTIONS.md` �
 - ROADMAP: `docs/project/ROADMAP.md`.
 - Seguridad: `docs/shell/SECURITY_PROTOCOL.md`.
 - CHANGELOG: `CHANGELOG.md`.
-
-<!-- AI_CODE_INSTRUCTIONS-sync: 2026-12-08 -->
+- Hoja de seguimiento de gameplans (cuando se pide): `wiki/AI_CODE_INSTRUCTIONS.md` §38 (comando `/hoja-de-ruta`).
 
 ---
 
@@ -223,3 +221,5 @@ Modelo y effort son **dos palancas distintas** (`wiki/AI_CODE_INSTRUCTIONS.md` �
 - **Documentación obligatoria del repo** (§9): `README.md`, `CLAUDE.md`, `CHANGELOG.md` + `changelogs/` y este handbook. Los cambios de setup, infra o despliegue se anotan aquí.
 - **Sin secretos en el repo**: los valores viven fuera (`.env` de la máquina, gestor de secretos); aquí solo el nombre de la variable.
 <!-- TW-NORMAS:END -->
+
+<!-- AI_CODE_INSTRUCTIONS-sync: 2026-10-08 -->
