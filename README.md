@@ -86,6 +86,7 @@ Para acceder a FeedScale, necesitarás autenticar tus solicitudes usando una cla
 - [API YouTube](https://github.com/trawlingweb/APIservicies/tree/main/API%20youtube)
 - [API TikTok](https://github.com/trawlingweb/APIservicies/tree/main/API%20TikTok)
 - [API Telegram](https://github.com/trawlingweb/APIservicies/tree/main/API%20Telegram)
+- [API LinkedIn](https://github.com/trawlingweb/APIservicies/tree/main/API%20linkedin)
 - [API Reddit](https://github.com/trawlingweb/APIservicies/tree/main/API%20Reddit)
 - [API Legal](https://github.com/trawlingweb/APIservicies/tree/main/API%20legal)
 
@@ -229,6 +230,7 @@ To access FeedScale, you will need to authenticate your requests using an API ke
    - [API YouTube](https://github.com/trawlingweb/APIservicies/tree/main/API%20youtube)
    - [API TikTok](https://github.com/trawlingweb/APIservicies/tree/main/API%20TikTok)
    - [API Telegram](https://github.com/trawlingweb/APIservicies/tree/main/API%20Telegram)
+   - [API LinkedIn](https://github.com/trawlingweb/APIservicies/tree/main/API%20linkedin)
    - [API Reddit](https://github.com/trawlingweb/APIservicies/tree/main/API%20Reddit)
    - [API Legal](https://github.com/trawlingweb/APIservicies/tree/main/API%20legal)
 

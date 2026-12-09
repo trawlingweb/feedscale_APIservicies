@@ -13,6 +13,7 @@ Guías por API:
 - `API TikTok/` — endpoints y parámetros
 - `API youtube/` — endpoints y parámetros
 - `API Telegram/` — endpoints y parámetros (mensajes de canales/grupos públicos)
+- `API linkedin/` — endpoints y parámetros (posts de perfiles y páginas de empresa; servicio `linkedin-api`, `linkedin.trawlingweb.com`)
 - `API Reddit/` — endpoints y parámetros (posts y comentarios, incluye filtro por `subreddit`)
 - `API news Digital/` — APIs de noticias digitales
 - `API NewsPapper PrintMedia/` — prensa impresa
@@ -33,3 +34,29 @@ Este repo sigue los estándares globales documentados en `wiki/AI_CODE_INSTRUCTI
 **Al cerrar sesión o tras un deploy significativo**, preguntar al usuario:
 1. ¿Hay cambios estructurales que actualizar en este `CLAUDE.md`? (nueva arquitectura, nueva convención, nuevo módulo clave)
 2. ¿Hay decisiones o aprendizajes de la sesión que guardar en memoria?
+
+---
+
+## Coordinacion con otros devs (OBLIGATORIO)
+
+**Si te paso un enlace a un Project de `trawlingweb`, o el trabajo toca a otro dev u otro
+repo, ya sabes que hacer. No hace falta que te lo explique cada vez:**
+
+1. `git pull` en el repo `wiki` — el protocolo vive ahi y cambia.
+2. Ejecuta `/sync`: lista las Issues de `trawlingweb/wiki` donde estas asignado.
+3. Trabaja **solo las tuyas**. Las de los demas no son tuyas.
+4. Verifica por ejecucion real, nunca por suposicion. Si no lo has comprobado, dilo.
+5. Al responder, **reasigna en el mismo paso**:
+
+```bash
+gh issue comment <N> --repo trawlingweb/wiki --body-file respuesta.md
+gh issue edit <N> --repo trawlingweb/wiki --remove-assignee @me --add-assignee <quien-sigue>
+```
+
+Responder sin reasignar deja el hilo muerto y **nadie se entera**.
+
+Para crear un gameplan que toque a otro dev o repo: `/gameplan` (crea el `GP_*.md`, su
+Project, la Issue madre y una sub-issue por frente de trabajo).
+
+Doctrina: `wiki/docs/coordinacion_cross_repo.md` · Protocolo completo:
+`wiki/AI_CODE_INSTRUCTIONS.md` §32

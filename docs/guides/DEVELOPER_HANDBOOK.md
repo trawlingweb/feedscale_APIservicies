@@ -66,6 +66,7 @@ feedscale_APIservicies/
 ├── API TikTok/
 ├── API youtube/
 ├── API Telegram/
+├── API linkedin/
 ├── API Reddit/
 ├── API news Digital/
 ├── API NewsPapper PrintMedia/
