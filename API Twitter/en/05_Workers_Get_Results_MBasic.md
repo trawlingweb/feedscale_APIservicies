@@ -28,7 +28,7 @@ https://twitter.trawlingweb.com/posts/{WORKERID}?token={APIKEY}
 | Parameter | Description                                                                                          | Default                                                | Example            |
 | :-------- | :--------------------------------------------------------------------------------------------------- | :----------------------------------------------------- | :----------------- |
 | token     | APIKEY to validate and access the TrawlingWeb system. Each user has their own individual and non-transferable APIKEY linked to their services and features. | Required value                                        | ?token={APIKEY}    |
-| ts        | Initial time delimiter. Unix Time format in milliseconds                                             | Delimits to 1 month in the past from the request       | &ts=1518472804000  |
+| ts        | Initial time delimiter. Unix Time format in milliseconds                                             | Delimits to 90 days in the past from the request       | &ts=1518472804000  |
 | tsi       | Final time delimiter. Unix Time format in milliseconds                                               | Delimits with the request date                         | &tsi=1524818189854 |
 
 # Response Output - RESPONSE
@@ -50,6 +50,9 @@ Once a request is made to the Twitter API, it will return a response structured 
 | url                    | Publication URL                                                                                                                                                                     |     No     |    No    | String  |                             |
 | text                   | Text of the publication                                                                                                                                                             |     No     |    No    | String  |                             |
 | lang                   | When present, indicates a BCP 47 language identifier corresponding to the language detected by the machine for the Tweet text, or und if no language could be detected                |     No     |    No    | String  |                             |
+| country                | Country associated with the tweet author, when available. If the data does not exist, the field is not present in the response.                                                       | —          | —        | String  |                             |
+| country_source         | Origin of the `country` value (how the country was determined). Only present when `country` exists.                                                                                   | —          | —        | String  |                             |
+| language_source        | Origin of the `lang` value (for example `origen`: language reported by the platform). Only present when available.                                                                    | —          | —        | String  |                             |
 | retweet_count          | Number of times this Tweet has been retweeted                                                                                                                                       |     No     |    No    | Integer |                             |
 | reply_count            | Number of times this Tweet has been replied to                                                                                                                                      |     No     |    No    | Integer |                             |
 | favorite_count         | Indicates approximately how many times Twitter users liked this Tweet                                                                                                               |     No     |    No    | Integer |                             |
@@ -91,6 +94,9 @@ Once a request is made to the Twitter API, it will return a response structured 
         "url" : "...",
         "text" : "...",
         "lang" : "...",
+        "country" : "...",
+        "country_source" : "...",
+        "language_source" : "...",
         "retweet_count" : "...",
         "reply_count" : "...",
         "favorite_count" : "...",

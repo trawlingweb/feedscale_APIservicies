@@ -20,7 +20,7 @@ https://twitter.trawlingweb.com/posts_full/?token={APIKEY}&q={Boollean_Expressio
 | :-------- | :------------------------------------------ |
 | protocolo | Puede ser tanto **http** como **https**     |
 | dominio   | Dirección de la API twitter.trawlingweb.com |
-| método    | posts                                       |
+| método    | posts_full                                     |
 
 ## Parámetros QUERY
 
@@ -28,9 +28,13 @@ https://twitter.trawlingweb.com/posts_full/?token={APIKEY}&q={Boollean_Expressio
 | :-------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------ | :---------------------------- |
 | token     | APIKEY de acceso del cliente al sistema de TrawlingWeb.                                                                                                                                                                    | Valor obligatorio                                       | ?token={APIKEY}               |
 | country_pref| Preferencia de país del cliente (ISO 3166-1 alpha-2, ej: `es`). **Obligatorio para contratos FeedScale Pay-per-Use**. Su omisión penaliza multiplicando x2.5 el coste de la request y conlleva riesgo de bloqueo de acceso. | Obligatorio (Pay-per-Use)                               | &country_pref=es              |
-| ts        | Se trata del delimitador temporal inicial. Formato Unix Time en milisegundos                                                                                                                                               | Delimita a 1 meses en el pasado a partir de la petición | &ts=1518472804000             |
+| ts        | Se trata del delimitador temporal inicial. Formato Unix Time en milisegundos                                                                                                                                               | Delimita a 90 días en el pasado a partir de la petición | &ts=1518472804000             |
 | tsi       | Se trata del delimitador temporal final. Formato Unix Time en milisegundos                                                                                                                                                 | Delimita con la fecha de petición                       | &tsi=1524818189854            |
 | q         | Expresión construida con filtros y expresiones clave de búsqueda. Permite sintaxis Lucene con búsqueda exacta entre comillas dobles ("") y operadores booleanos (AND, OR, NOT). [Consulta la Guía Básica de Operadores Booleanos](../../00_Guia_Basica_Booleanos.md) para más detalles y ejemplos. |                                                         | &q=("barcelona" AND "Madrid") |
+
+> **Alcance de la búsqueda (`q`)**: con un token de cliente, la consulta se combina con **AND** con las palabras clave de los workers del consumidor (se consideran como máximo 100 workers). Una búsqueda por `user_name:<handle>` solo devuelve publicaciones si encajan con esas palabras. La búsqueda libre (solo `q`) requiere un consumidor con ese permiso habilitado.
+> **Ventana temporal**: `ts` no puede ser anterior a 90 días respecto a la petición; si se indica una fecha anterior, se recorta sin devolver error. El rango filtra por `crawled` (fecha de indexación).
+
 
 # Respuesta de salida - RESPONSE
 
@@ -51,6 +55,9 @@ Una vez enviada una petición al API de Twitter, se recibirá una respuesta estr
 | url                     | Url de la publicación                                                                                                                                                             |    Sí    |    No     | Cadena  |                             |
 | text                    | Texto descrito de la publicación                                                                                                                                                  |    Sí    |    No     | Cadena  |                             |
 | lang                    | Cuando está presente, indica un identificador de idioma BCP 47 correspondiente al idioma detectado por la máquina del texto del Tweet, o und si no se pudo detectar ningún idioma |    Sí    |    No     | Cadena  |                             |
+| country                 | País asociado al emisor del tweet, cuando está disponible. Si el dato no existe, el campo no aparece en la respuesta.                                                             | —        | —         | Cadena  |                             |
+| country_source          | Origen del dato del campo `country` (cómo se determinó el país). Solo presente cuando existe `country`.                                                                           | —        | —         | Cadena  |                             |
+| language_source         | Origen del dato del campo `lang` (por ejemplo `origen`: idioma indicado por la plataforma). Solo presente cuando está disponible.                                                 | —        | —         | Cadena  |                             |
 | retweet_count           | Número de veces que este Tweet ha sido retwiteado.                                                                                                                                |    No    |    No     | Entero |                             |
 | reply_count             | Número de veces que este Tweet ha sido respondido                                                                                                                                 |    No    |    No     | Entero |                             |
 | favorite_count          | Indica aproximadamente cuántas veces ha gustado a los usuarios de Twitter este Tweet                                                                                              |    No    |    No     | Entero |                             |
@@ -93,6 +100,9 @@ Una vez enviada una petición al API de Twitter, se recibirá una respuesta estr
         "url" : "...",
         "text" : "...",
         "lang" : "...",
+        "country" : "...",
+        "country_source" : "...",
+        "language_source" : "...",
         "retweet_count" : "...",
         "reply_count" : "...",
         "favorite_count" : "...",
@@ -130,7 +140,7 @@ Una vez enviada una petición al API de Twitter, se recibirá una respuesta estr
 
 ## Integridad de los datos
 
-Cada solicitud al API puede devolver un número máximo de 500 elementos coincidentes con su consulta. Sin embargo, pueden haber muchos más resultados. Para consumir todos los datos ha de seguir realizando llamadas a la URL indicada en el parámetro **next** de las salida de cada solicitud.
+Cada solicitud al API puede devolver como máximo 100 elementos coincidentes con su consulta (parámetro `size`: de 1 a 99; cualquier otro valor o su ausencia devuelve 100). Sin embargo, pueden haber muchos más resultados. Para consumir todos los datos ha de seguir realizando llamadas a la URL indicada en el parámetro **next** de las salida de cada solicitud.
 
 ## Ejemplo de salida
 

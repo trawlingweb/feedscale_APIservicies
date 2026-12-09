@@ -1,4 +1,4 @@
-# Twitter API - Method GET /posts Worker
+# Twitter API - Method GET /posts_full Worker
 
 This method allows obtaining results processed from each Worker configured in Twitter. Temporal delimiters can be used to narrow down the returned content.
 
@@ -18,7 +18,7 @@ https://twitter.trawlingweb.com/posts_full/{WORKERID}?token={APIKEY}
 | :------- | :---------------------------------------------- |
 | protocol | It can be **http** as **https**                 |
 | domain   | Address of the API twitter.trawlingweb.com      |
-| method   | posts                                           |
+| method   | posts_full                                         |
 | workerid | Worker ID for accessing the TrawlingWeb system. |
 
 ## QUERY Parameters
@@ -26,7 +26,7 @@ https://twitter.trawlingweb.com/posts_full/{WORKERID}?token={APIKEY}
 | Parameter | Description                                                            | Default                                          | Example            |
 | :-------- | :--------------------------------------------------------------------- | :----------------------------------------------- | :----------------- |
 | token     | APIKEY of access of the client to the system of TrawlingWeb.           | Required value                                   | ?token={APIKEY}    |
-| ts        | It is the initial temporal delimiter. Unix Time format in milliseconds | Delimit to 1 months in the past from the request | &ts=1518472804000  |
+| ts        | It is the initial temporal delimiter. Unix Time format in milliseconds | Delimit to 90 days in the past from the request | &ts=1518472804000  |
 | tsi       | It is the final temporal delimiter. Unix Time format is milliseconds   | Delimit with the date of petition                | &tsi=1524818189854 |
 
 # Output Response - RESPONSE
@@ -48,6 +48,9 @@ Once a request is sent to the Twitter API, a response will be received structure
 | url                    | Publication URL                                                                                                                                            |    No    |    No    | String  |                               |
 | text                   | Descriptive text of the publication                                                                                                                        |    No    |    No    | String  |                               |
 | lang                   | When present, indicates a BCP 47 language identifier corresponding to the language detected by the text machine, or "und" if no language could be detected |    No    |    No    | String  |                               |
+| country                | Country associated with the tweet author, when available. If the data does not exist, the field is not present in the response.                            | —        | —        | String  |                               |
+| country_source         | Origin of the `country` value (how the country was determined). Only present when `country` exists.                                                        | —        | —        | String  |                               |
+| language_source        | Origin of the `lang` value (for example `origen`: language reported by the platform). Only present when available.                                         | —        | —        | String  |                               |
 | retweet_count          | Number of times this Tweet has been retweeted                                                                                                              |    No    |    No    | Integer |                               |
 | reply_count            | Number of times this Tweet has been replied                                                                                                                |    No    |    No    | Integer |                               |
 | favorite_count         | Indicates approximately how many times users on Twitter have liked this Tweet                                                                              |    No    |    No    | Integer |                               |
@@ -73,6 +76,9 @@ Once a request is sent to the Twitter API, a response will be received structure
 | url                     | Publication URL                                                                                                                                                |    No    |    No     | String  |                             |
 | text                    | Descriptive text of the publication                                                                                                                            |    No    |    No     | String  |                             |
 | lang                    | When present, indicates a BCP 47 language identifier corresponding to the language detected by the Tweet text machine, or und if no language could be detected |    No    |    No     | String  |                             |
+| country                 | Country associated with the tweet author, when available. If the data does not exist, the field is not present in the response.                                | —        | —         | String  |                             |
+| country_source          | Origin of the `country` value (how the country was determined). Only present when `country` exists.                                                            | —        | —         | String  |                             |
+| language_source         | Origin of the `lang` value (for example `origen`: language reported by the platform). Only present when available.                                             | —        | —         | String  |                             |
 | retweet_count           | Number of times this Tweet has been retweeted                                                                                                                  |    No    |    No     | Integer |                             |
 | reply_count             | Number of times this Tweet has been replied to                                                                                                                 |    No    |    No     | Integer |                             |
 | favorite_count          | Indicates approximately how many times this Tweet has been liked by Twitter users                                                                              |    No    |    No     | Integer |                             |
@@ -124,6 +130,9 @@ Once a request is sent to the Twitter API, a response will be received structure
         "url" : "...",
         "text" : "...",
         "lang" : "...",
+        "country" : "...",
+        "country_source" : "...",
+        "language_source" : "...",
         "retweet_count" : "...",
         "reply_count" : "...",
         "favorite_count" : "...",
@@ -161,13 +170,13 @@ Once a request is sent to the Twitter API, a response will be received structure
 
 ## Data Integrity
 
-Each API request can return a maximum of 500 messages matching your query. However, there may be many more results that match your filter parameters. To consume all the data, you must continue making calls to the URL indicated in the parameter **next** of the output of each request.
+Each API request can return at most 100 messages matching your query (`size` parameter: 1 to 99; any other value, or none, returns 100). However, there may be many more results that match your filter parameters. To consume all the data, you must continue making calls to the URL indicated in the parameter **next** of the output of each request.
 
 ## Outcome example
 
 ```
 requestLeft	9999999
 totalResults	295404987
-next	"http://twitter.trawlingweb.com/posts/1234567891234567891234567891234567.123456789?token=1234567891234567891234567891234567891234&ts=1555327617000&tsi=1554076800000"
+next	"http://twitter.trawlingweb.com/posts_full/1234567891234567891234567891234567.123456789?token=1234567891234567891234567891234567891234&ts=1555327617000&tsi=1554076800000"
 }
 ```

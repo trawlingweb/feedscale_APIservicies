@@ -27,8 +27,8 @@ https://twitter.trawlingweb.com/posts/{WORKERID}?token={APIKEY}
 | Parámetro | Descripción                                                                  | Default                                                 | Ejemplo            |
 | :-------- | :--------------------------------------------------------------------------- | :------------------------------------------------------ | :----------------- |
 | token     | APIKEY para validar y acceder al Sístema de TrawlingWeb. Cada usuario tiene su propia APIKEY individual e intransferible, vinculada a sus servicios y características.           | Valor obligatorio                                       | ?token={APIKEY}    |
-| ts        | Se trata del delimitador temporal inicial. Formato Unix Time en milisegundos | Delimita a 1 meses en el pasado a partir de la petición | &ts=1518472804000  |
-| tSí       | Se trata del delimitador temporal final. Formato Unix Time en milisegundos   | Delimita con la fecha de petición                       | &tSí=1524818189854 |
+| ts        | Se trata del delimitador temporal inicial. Formato Unix Time en milisegundos | Delimita a 90 días en el pasado a partir de la petición | &ts=1518472804000  |
+| tsi       | Se trata del delimitador temporal final. Formato Unix Time en milisegundos   | Delimita con la fecha de petición                       | &tsi=1524818189854 |
 
 
 # Respuesta de salida - RESPONSE
@@ -50,6 +50,9 @@ Una vez lanzada una petición al API de Twitter éste devolverá una respuesta e
 | url                    | Url de la publicación                                                                                                                                                             |    No    |    No     | Cadena  |                             |
 | text                   | Texto descrito de la publicación                                                                                                                                                  |    No    |    No     | Cadena  |                             |
 | lang                   | Cuando está presente, indica un identificador de idioma BCP 47 correspondiente al idioma detectado por la máquina del texto del Tweet, o und Sí no se pudo detectar ningún idioma |    No    |    No     | String  |                             |
+| country                | País asociado al emisor del tweet, cuando está disponible. Si el dato no existe, el campo no aparece en la respuesta.                                                             | —        | —         | String  |                             |
+| country_source         | Origen del dato del campo `country` (cómo se determinó el país). Solo presente cuando existe `country`.                                                                           | —        | —         | String  |                             |
+| language_source        | Origen del dato del campo `lang` (por ejemplo `origen`: idioma indicado por la plataforma). Solo presente cuando está disponible.                                                 | —        | —         | String  |                             |
 | retweet_count          | Número de veces que este Tweet ha Sído retwiteado.                                                                                                                                |    No    |    No     | Integer |                             |
 | reply_count            | Número de veces que este Tweet ha Sído respondido                                                                                                                                 |    No    |    No     | Integer |                             |
 | favorite_count         | Indica aproximadamente cuántas veces ha gustado a los usuarios de Twitter este Tweet                                                                                              |    No    |    No     | Integer |                             |
@@ -89,6 +92,9 @@ Una vez lanzada una petición al API de Twitter éste devolverá una respuesta e
         "url" : "...",
         "text" : "...",
         "lang" : "...",
+        "country" : "...",
+        "country_source" : "...",
+        "language_source" : "...",
         "retweet_count" : "...",
         "reply_count" : "...",
         "favorite_count" : "...",
@@ -114,7 +120,7 @@ Una vez lanzada una petición al API de Twitter éste devolverá una respuesta e
 ```
 requestLeft	9999999
 totalResults	295404987
-next	"http://twitter.trawlingweb.com/posts/1234567891234567891234567891234567.123456789?token=1234567891234567891234567891234567891234&ts=1555327617000&tSí=1554076800000"
+next	"http://twitter.trawlingweb.com/posts/1234567891234567891234567891234567.123456789?token=1234567891234567891234567891234567891234&ts=1555327617000&tsi=1554076800000"
 }
 
 # Contacto

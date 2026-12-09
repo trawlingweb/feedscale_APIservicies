@@ -18,7 +18,7 @@ https://twitter.trawlingweb.com/posts_full/{WORKERID}?token={APIKEY}
 | :-------- | :-------------------------------------------- |
 | protocolo | Puede ser tanto **http** como **https**       |
 | dominio   | Dirección de la API twitter.trawlingweb.com   |
-| método    | posts                                         |
+| método    | posts_full                                       |
 | workerid  | WORKERID de acceso al Sistema de TrawlingWeb. |
 
 ## Parámetros QUERY
@@ -26,8 +26,8 @@ https://twitter.trawlingweb.com/posts_full/{WORKERID}?token={APIKEY}
 | Parámetro | Descripción                                                                  | Default                                                 | Ejemplo            |
 | :-------- | :--------------------------------------------------------------------------- | :------------------------------------------------------ | :----------------- |
 | token     | APIKEY de acceso del cliente al sistema de TrawlingWeb.                      | Valor obligatorio                                       | ?token={APIKEY}    |
-| ts        | Se trata del delimitador temporal inicial. Formato Unix Time en milisegundos | Delimita a 1 meses en el pasado a partir de la petición | &ts=1518472804000  |
-| tSí       | Se trata del delimitador temporal final. Formato Unix Time en milisegundos   | Delimita con la fecha de petición                       | &tSí=1524818189854 |
+| ts        | Se trata del delimitador temporal inicial. Formato Unix Time en milisegundos | Delimita a 90 días en el pasado a partir de la petición | &ts=1518472804000  |
+| tsi       | Se trata del delimitador temporal final. Formato Unix Time en milisegundos   | Delimita con la fecha de petición                       | &tsi=1524818189854 |
 
 # Respuesta de salida - RESPONSE
 
@@ -48,6 +48,9 @@ Una vez enviada una petición al API de Twitter, se recibirá una respuesta estr
 | url                     | Url de la publicación                                                                                                                                                             |    No    |    No     | Cadena  |                             |
 | text                    | Texto descrito de la publicación                                                                                                                                                  |    No    |    No     | Cadena  |                             |
 | lang                    | Cuando está presente, indica un identificador de idioma BCP 47 correspondiente al idioma detectado por la máquina del texto del Tweet, o und Sí no se pudo detectar ningún idioma |    No    |    No     | Cadena  |                             |
+| country                 | País asociado al emisor del tweet, cuando está disponible. Si el dato no existe, el campo no aparece en la respuesta.                                                             | —        | —         | Cadena  |                             |
+| country_source          | Origen del dato del campo `country` (cómo se determinó el país). Solo presente cuando existe `country`.                                                                           | —        | —         | Cadena  |                             |
+| language_source         | Origen del dato del campo `lang` (por ejemplo `origen`: idioma indicado por la plataforma). Solo presente cuando está disponible.                                                 | —        | —         | Cadena  |                             |
 | retweet_count           | Número de veces que este Tweet ha sido retwiteado.                                                                                                                                |    No    |    No     | Entero |                             |
 | reply_count             | Número de veces que este Tweet ha sido respondido                                                                                                                                 |    No    |    No     | Entero |                             |
 | favorite_count          | Indica aproximadamente cuántas veces ha gustado a los usuarios de Twitter este Tweet                                                                                              |    No    |    No     | Entero |                             |
@@ -90,6 +93,9 @@ Una vez enviada una petición al API de Twitter, se recibirá una respuesta estr
         "url" : "...",
         "text" : "...",
         "lang" : "...",
+        "country" : "...",
+        "country_source" : "...",
+        "language_source" : "...",
         "retweet_count" : "...",
         "reply_count" : "...",
         "favorite_count" : "...",
@@ -127,14 +133,14 @@ Una vez enviada una petición al API de Twitter, se recibirá una respuesta estr
 
 ## Integridad de los datos
 
-Cada solicitud al API puede devolver un número máximo de 500 elementos coincidentes con su consulta. Sin embargo, pueden haber muchos más resultados. Para consumir todos los datos ha de seguir realizando llamadas a la URL indicada en el parámetro **next** de las salida de cada solicitud.
+Cada solicitud al API puede devolver como máximo 100 elementos coincidentes con su consulta (parámetro `size`: de 1 a 99; cualquier otro valor o su ausencia devuelve 100). Sin embargo, pueden haber muchos más resultados. Para consumir todos los datos ha de seguir realizando llamadas a la URL indicada en el parámetro **next** de las salida de cada solicitud.
 
 ## Ejemplo de salida
 
 ```
 requestLeft	9999999
 totalResults	295404987
-next	"http://twitter.trawlingweb.com/posts_full/1234567891234567891234567891234567.123456789?token=1234567891234567891234567891234567891234&ts=1555327617000&tSí=1554076800000"
+next	"http://twitter.trawlingweb.com/posts_full/1234567891234567891234567891234567.123456789?token=1234567891234567891234567891234567891234&ts=1555327617000&tsi=1554076800000"
 }
 ```
 
