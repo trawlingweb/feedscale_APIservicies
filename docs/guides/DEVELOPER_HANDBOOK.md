@@ -94,6 +94,7 @@ feedscale_APIservicies/
 - **Bilingüe ES/EN** en el `README.md` raíz. El resto de docs pueden ser solo ES si así estaban.
 - **No hay landing page en la raíz de cada API** que no sea `README.md` — GitHub lo renderiza automáticamente al entrar a la carpeta.
 - **Toda mención a sintaxis de keywords** debe coincidir con `validateWordsForApi()` en `feedscale_console_app/src/routes/consumers.js`. Si una difiere, se rompe la validación frontend o el cliente recibe error 400.
+- **Terminología TDM/LPI (§36)**: el `README.md` raíz y los textos de las guías que ve un cliente salen de la casa, así que no deben describir lo que hacemos con «captura», «scraping», «extracción» ni «crawler» (usar «indexación», «procesamiento TDM», «análisis»). Los nombres de campos y endpoints (`crawled`, etc.) y este handbook sí van tal cual. Lista y cláusula legal: `wiki/AI_CODE_INSTRUCTIONS.md` §36.
 - **Campos de usuario `user_name` / `user_screen_name`**: `user_screen_name` es el handle (`@handle`, identificador único) y `user_name` el nombre visible. En Reddit ambos llevan el handle porque la plataforma no expone display name. Documentarlo igual en todas las APIs.
 
 ### Cambios en sintaxis de keywords
@@ -109,13 +110,20 @@ Cuando se cambie la sintaxis de keywords de una API:
 
 ### Coordinación cross-repo (obligatorio desde 2026-08-18)
 
-Un cambio de sintaxis o de contrato de una API toca **tres repos** (este, `wiki`, `feedscale_console_app`) y normalmente más de un dev. En ese caso el gameplan **no vive solo en el repo**: se abre una **Issue de coordinación en `trawlingweb/wiki`** y se enlaza el gameplan por URL raw. El **assignee indica quién debe actuar** — cada dev revisa lo suyo con `gh issue list --assignee @me`, y responder obliga a reasignar en el mismo paso. Protocolo completo: `wiki/AI_CODE_INSTRUCTIONS.md` §32. Requiere `gh auth refresh -s project` una vez por dev.
+Un cambio de sintaxis o de contrato de una API toca **tres repos** (este, `wiki`, `feedscale_console_app`) y normalmente más de un dev. En ese caso el gameplan **no vive solo en el repo**: se abre una **Issue de coordinación en `trawlingweb/wiki`** y se enlaza el gameplan por URL raw. El **assignee indica quién debe actuar** — cada dev revisa lo suyo con `gh issue list --assignee @me`, y responder obliga a reasignar en el mismo paso. Protocolo completo: `wiki/AI_CODE_INSTRUCTIONS.md` §32. Requiere `gh auth refresh -s project` una vez por dev. Con varios gameplans abiertos, una ventana por gameplan: se sincroniza con `/sync <Project>` para no recibir el trabajo de las demás (§32.11).
 
 ---
 
 ## Despliegue
 
 **Este repo no se despliega a ninguna VM.** El "deploy" es el propio push a GitHub: el contenido se sirve como documentación pública desde el repositorio.
+
+| Dato | Valor |
+|---|---|
+| Rama de producción | `main` (lo publicado es lo que hay en `main` de GitHub) |
+| VM / proceso PM2 | Ninguno |
+| Variables de entorno | Ninguna |
+| Notificación de deploy (§13, campo `👤 Desplegado por`) | No aplica aquí; sí en los deploys de los consumidores (`feedscale_console_app`, APIs sociales) |
 
 ### Git Flow (obligatorio)
 
@@ -124,7 +132,7 @@ Un cambio de sintaxis o de contrato de una API toca **tres repos** (este, `wiki`
 - Merge a main con `--no-ff` cuando esté validado.
 - **NUNCA borrar branches mergeadas** — se conservan como histórico y safety net de rollback.
 - Consultar `git branch -r` para determinar el siguiente `vN`.
-- Protocolo completo: `wiki/AI_CODE_INSTRUCTIONS.md` §9.6.
+- Protocolo completo: `wiki/AI_CODE_INSTRUCTIONS.md` §9.6. El rollback (volver a la rama `vN` anterior) revierte el texto publicado, pero no lo que un cliente ya haya leído o copiado: un contrato de API mal documentado se corrige con un commit nuevo y aviso, no solo revirtiendo (§9.6, «Qué cubre el rollback»).
 
 ### Encadenamiento con la wiki tras commit/deploy (obligatorio)
 
@@ -174,10 +182,13 @@ Las tareas de este repo se registran en el Kanban de SAT Console (`satKanbanTask
 
 ## Modelo IA Recomendado
 
+Modelo y effort son **dos palancas distintas** (`wiki/AI_CODE_INSTRUCTIONS.md` §34). Heurística de escalado: si Claude tenía todo el contexto y aun así falló → sube de **modelo**; si falló por saltarse un fichero o no verificar → sube el **effort**.
+
 - **Complejidad del repo**: Baja (sólo Markdown, sin código).
-- **Modelo de inicio recomendado**: Haiku.
-- **Cuándo escalar a Sonnet**: redactar nueva API completa con ejemplos, traducciones ES→EN, o reescritura amplia de una guía.
-- **Cuándo escalar a Opus**: no aplica — un cambio que justifique Opus aquí probablemente debería ir en `feedscale_console_app` o `wiki`.
+- **Modelo de inicio**: Sonnet 5 (`claude-sonnet-5`) con effort `high` (default de Claude Code) para redactar o corregir documentación de API.
+- **Delegar a Haiku 4.5** (`claude-haiku-4-5`, **no soporta effort**): subagentes de búsqueda, `grep` de términos o campos entre carpetas, renombrados y cambios mecánicos de formato.
+- **Subir effort a `xhigh`**: nueva API completa con ejemplos, traducciones ES→EN o reescritura amplia de una guía, donde hay que contrastar muchos ficheros. Evita `max` por defecto (sobrepiensa).
+- **Subir de modelo (Opus 5)**: no aplica de entrada — un cambio que lo justifique probablemente debería ir en `feedscale_console_app` o `wiki`.
 - **Lenguaje principal**: Markdown.
 
 ---
@@ -194,7 +205,7 @@ Las tareas de este repo se registran en el Kanban de SAT Console (`satKanbanTask
 - Seguridad: `docs/shell/SECURITY_PROTOCOL.md`.
 - CHANGELOG: `CHANGELOG.md`.
 
-<!-- AI_CODE_INSTRUCTIONS-sync: 2026-08-18 -->
+<!-- AI_CODE_INSTRUCTIONS-sync: 2026-10-08 -->
 
 ---
 
