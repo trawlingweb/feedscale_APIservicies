@@ -2,6 +2,41 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.3.0] — 2026-12-09 — Documentación de la API de Twitter alineada con `twitter-api` 1.4.0
+
+### Añadido
+
+- Campos de respuesta `country`, `country_source` y `language_source` en `/posts` y `/posts_full` (es/en). Si el documento no los trae, el campo no aparece.
+- Alcance de `q` en `/posts_full`: con un token de cliente se combina con AND con las palabras de los workers del consumidor (máx. 100 workers); la búsqueda libre requiere un consumidor con ese permiso.
+
+### Cambiado
+
+- Ventana de `ts`: **90 días** (antes «1 mes»); si es anterior o inválido se recorta sin error. El rango filtra por `crawled`.
+- `size`: de 1 a 99, cualquier otro valor da 100 (antes «máximo 500»).
+- `09_Mejores_Prácticas` / `09_Best_practices` reescritos: el orden es fijo `crawled` ascendente y se eliminan las secciones de `sort` y `order`, que la API no tiene.
+
+### Corregido
+
+- Errata `tSí` → `tsi` (parámetro de fin de rango), método `posts_full` en los ficheros de `/posts_full`, enlaces `next` y títulos de la versión en inglés.
+
+### Pendiente
+
+- `country_pref` (Twitter e Instagram): `twitter-api` lo ignora; confirmar con quien lleve el gateway/facturación si lo aplica otro servicio.
+- Documentar que `user_name` no distingue mayúsculas, cuando se confirme el despliegue del fix del 22-oct.
+
+Commits: `2d3e9ce`, `f3caef1`.
+
+---
+
+## [1.2.0] — 2026-11-06 — Documentación de la API de LinkedIn
+
+### Añadido
+
+- `API linkedin/` (es/en, ficheros 00–09, misma estructura que Telegram/Reddit): acceso, desarrolladores, creación/listado/borrado de workers, `GET /posts` (por worker y búsqueda booleana global), sintaxis de filtrado y mejores prácticas. Fuente: `feedscale_system/linkedin-api` (`lkApi.js`, `lib/`) y schema de `morgana_linkedin_noLogIn`.
+- Enlaces a la nueva API en `README.md` y `CLAUDE.md`.
+
+---
+
 ## [1.1.0] — 2026-08-18 — Restauración de `docs/` y sincronización del handbook
 
 ### Corregido
