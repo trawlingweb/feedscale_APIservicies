@@ -95,7 +95,7 @@ feedscale_APIservicies/
 - **No hay landing page en la raíz de cada API** que no sea `README.md` — GitHub lo renderiza automáticamente al entrar a la carpeta.
 - **Toda mención a sintaxis de keywords** debe coincidir con `validateWordsForApi()` en `feedscale_console_app/src/routes/consumers.js`. Si una difiere, se rompe la validación frontend o el cliente recibe error 400.
 - **Terminología TDM/LPI (§36)**: el `README.md` raíz y los textos de las guías que ve un cliente salen de la casa, así que no deben describir lo que hacemos con «captura», «scraping», «extracción» ni «crawler» (usar «indexación», «procesamiento TDM», «análisis»). Los nombres de campos y endpoints (`crawled`, etc.) y este handbook sí van tal cual. Lista y cláusula legal: `wiki/AI_CODE_INSTRUCTIONS.md` §36.
-- **Campos de usuario `user_name` / `user_screen_name`**: `user_screen_name` es el handle (`@handle`, identificador único) y `user_name` el nombre visible. En Reddit ambos llevan el handle porque la plataforma no expone display name. Documentarlo igual en todas las APIs.
+- **Campos de usuario `user_name` / `user_screen_name`** (convenio Morgana, vigente tras el fix de Telegram de 2026-06-12): `user_name` es el handle / slug (identificador único) y `user_screen_name` el nombre visible. Verificarlo siempre en el normalizer de la araña que alimenta el índice, no en el repo `*-api`. En Reddit ambos llevan el handle porque la plataforma no expone display name. Documentarlo igual en todas las APIs.
 
 ### Cambios en sintaxis de keywords
 
