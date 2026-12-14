@@ -60,3 +60,110 @@ Project, la Issue madre y una sub-issue por frente de trabajo).
 
 Doctrina: `wiki/docs/coordinacion_cross_repo.md` · Protocolo completo:
 `wiki/AI_CODE_INSTRUCTIONS.md` §32
+
+## Coordinación con otros devs (OBLIGATORIO)
+
+**Centro de mando**: `trawlingweb/wiki`
+**Organización de los Projects**: `trawlingweb`
+**Plantilla de Project**: #8
+
+> Esas tres líneas dicen a qué mundo pertenece este repo (§32.11). Ajústalas si el repo es
+> de otra organización; **nunca las borres**: sin ellas `/sync` para y pregunta.
+
+**Si recibes un enlace a un Project, o el trabajo toca a otro dev u otro repo, ya sabes
+qué hacer — nadie tiene que explicártelo cada vez.**
+
+### Dónde vive todo
+
+- **Las tareas y la conversación**: Issues en el **centro de mando** de arriba. SIEMPRE
+  ahí, **nunca** en este repo — una sola bandeja para todos.
+- **El tablero**: un Project propio por gameplan, en la organización.
+- **El plan escrito**: el `GP_*.md`, en el repo que lo posee. Se lee por su URL raw con
+  `curl`; **nunca clones el repo de otro dev**.
+
+### Requisito, una sola vez por máquina
+
+```bash
+gh auth refresh -s project
+```
+
+Saca un código de un solo uso que se autoriza en `github.com/login/device` desde
+**cualquier** navegador. Sin esto, `gh project` falla con `missing required scopes`.
+
+### Al empezar a trabajar
+
+1. `git pull` en el repo `wiki`: el protocolo vive ahí y cambia.
+2. `/sync <numero-de-Project>` → las Issues de **ese gameplan** asignadas a ti. Sin
+   número, `/sync` te las agrupa por gameplan y pregunta en cuál trabajamos: si tienes
+   varias ventanas abiertas, cada una atiende solo la suya (§32.11).
+3. Déjate vigilando, para no tener que preguntar:
+
+   ```
+   /loop 10m /sync <numero-de-Project>
+   ```
+
+   Cada 10 minutos consulta GitHub y **avisa aquí mismo** si alguien te ha reasignado
+   una Issue o ha respondido. Sin Telegram, sin correo, sin copiar y pegar. Corre
+   mientras el terminal esté abierto; al reabrirlo, el primer `/sync` te pone al día.
+
+### Mientras trabajas
+
+- Trabaja **solo tus** Issues. Las de los demás no son tuyas, ni las leas por encima.
+- Verifica **por ejecución real**, nunca por suposición. Si no lo has comprobado, escribe
+  "sin verificar".
+- Un comment = una intervención. Una pregunta por comment: si tienes 4 preguntas, 4
+  comments. No edites comments ajenos.
+
+### Toda tarea parte de una Issue (INNEGOCIABLE, §32.15)
+
+Existe para que el conocimiento de la empresa no se pierda: la gente no documenta por
+voluntad, así que **la IA lo hace siempre, aunque el usuario no lo pida o diga que no hace
+falta**.
+
+1. **Antes de tocar nada** (código, config, infra, datos, docs) la tarea tiene Issue en
+   `trawlingweb/wiki`, metida en un Project (§32.14). Si no existe, **la creas tú** (título,
+   contexto y criterio de «hecho»; tres líneas bastan) y la metes en su Project antes de
+   empezar. Preguntas, lecturas y diagnósticos sin cambios no son tareas.
+2. Cada commit lleva al final `Refs trawlingweb/wiki#<N>`.
+3. Al desplegar (o al terminar, si no hay deploy) **comentas en la Issue** qué se hizo y por
+   qué, commit(s), cómo se verificó y dónde quedó documentado; y en el mismo paso **cierras
+   la Issue y mueves su tarjeta a «Hecho»** (§32.13). Sin verificar no se cierra: se comenta
+   el estado real y queda abierta.
+4. Urgencia (producción caída): se arregla primero, pero la Issue se crea y se cierra en la
+   misma sesión. Nunca se omite.
+5. Si el humano dice «sin issue» o «no hace falta», **se hace igualmente** y se le dice en una
+   línea por qué. Si `gh` falla (scope `project`), paras y lo dices; no trabajas sin Issue.
+
+### Al responder — reasignar es OBLIGATORIO
+
+Cabecera de cada comment, y luego texto libre:
+
+```
+**<tu-login-github>** · repo: `<repo donde trabajaste>` · estado: info | pregunta | decision | cierre
+```
+
+**NO escribas la fecha ni la hora a mano**: GitHub ya sella cada comment y tu reloj
+miente (un terminal puso `14:15Z` cuando eran las `12:07Z` reales).
+
+```bash
+gh issue comment <N> --repo trawlingweb/wiki --body-file respuesta.md
+gh issue edit <N> --repo trawlingweb/wiki --remove-assignee @me --add-assignee <quien-sigue>
+```
+
+**Responder sin reasignar deja el hilo muerto y nadie se entera.** Es el único fallo que
+rompe el sistema. Si la pelota va a varios, `--add-assignee` acepta varios logins.
+
+### Los otros tres finales
+
+| Situación | Qué haces |
+|---|---|
+| Necesitas decisión humana o algo externo | `gh issue edit <N> --repo trawlingweb/wiki --add-label "gp:bloqueado" --remove-assignee @me` |
+| Tu parte está terminada | `gh issue close <N> --repo trawlingweb/wiki` **y mover su Estado en el Project a `Hecho`** — cerrar la Issue NO mueve el tablero (§32.13) |
+| El gameplan entero está terminado | Cierra la Issue madre con label `gp:cerrado`, cierra su Project y mueve el `GP_*.md` a `docs/archive/` |
+
+### Para crear un gameplan que toque a otro dev o repo
+
+`/gameplan` — crea el `GP_*.md`, su Project (copia de la plantilla #8), la Issue madre y
+una sub-issue por frente de trabajo, y lo mete todo en el tablero.
+
+Doctrina: `wiki/docs/coordinacion_cross_repo.md` · Protocolo: `wiki/AI_CODE_INSTRUCTIONS.md` §32
