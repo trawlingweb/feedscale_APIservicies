@@ -167,3 +167,15 @@ rompe el sistema. Si la pelota va a varios, `--add-assignee` acepta varios login
 una sub-issue por frente de trabajo, y lo mete todo en el tablero.
 
 Doctrina: `wiki/docs/coordinacion_cross_repo.md` · Protocolo: `wiki/AI_CODE_INSTRUCTIONS.md` §32
+
+<!-- TW-NORMAS:BEGIN (gestionado por trawlingweb/wiki) -->
+## Normas Trawlingweb (bloque estable v1)
+
+> Este bloque casi no cambia. Las normas **no están copiadas aquí**: están en la wiki y te toca leerlas. No lo edites en este repo: la plantilla vive en `docs/plantillas/handbook_normas_trawlingweb.md` de `trawlingweb/wiki`.
+
+- **Actualízate al empezar cada tarea y antes de cada commit (§29, innegociable).** Desde la raíz de este repo: `bash ../wiki/scripts/novedades_normas.sh` (solo lee). Si no tienes la carpeta `wiki` junto a este repo: `gh api repos/trawlingweb/wiki/contents/scripts/novedades_normas.sh -H 'Accept: application/vnd.github.raw' | bash`. Si dice «al día», sigue. Si hay entradas nuevas, lee solo las secciones que afectan a este repo en [`AI_CODE_INSTRUCTIONS.md`](https://github.com/trawlingweb/wiki/blob/main/AI_CODE_INSTRUCTIONS.md), aplícalas y sube el marcador `AI_CODE_INSTRUCTIONS-sync` del final de este fichero. **Si no puede leer la wiki, PARA y avisa al dev.**
+- **Toda tarea parte de una Issue y se cierra al desplegar (§32.15, innegociable).** Antes de tocar nada la tarea tiene Issue en `trawlingweb/wiki`, con Project; si no existe, la IA la crea sin preguntar, **aunque el usuario no lo pida o diga que no hace falta**. Commits con `Refs trawlingweb/wiki#<N>`. Al desplegar: comentar qué se hizo, el commit, cómo se verificó y dónde quedó documentado; cerrar y mover la tarjeta a «Hecho». Sin verificar, no se cierra.
+- **Ninguna Issue sin Project y ningún Project sin repo enlazado (§32.14).**
+- **Sin secretos en el repo**: aquí solo el nombre de la variable; el valor vive fuera. Si necesitas una clave, pídesela a Oscar.
+- **Usa Claude Desktop cuando no estés picando código (§29.7).** Permite tareas programadas, avisos entre sesiones y vigilancia de Issues. VS Code, para escribir código. Si estás en otra herramienta y la tarea no es de código, recuérdaselo al dev.
+<!-- TW-NORMAS:END -->
